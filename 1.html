@@ -1,0 +1,636 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>青磷公墓 · 数字往生簿 | 永恒纪念空间</title>
+    <link href="https://fonts.googleapis.com/css2?family=ZCOOL+KuaiLe&family=Noto+Serif+SC:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/dayjs@1.11.10/dayjs.min.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Noto Serif SC', 'Times New Roman', serif;
+            background: #1a1a1a;
+            color: #e2dbc8;
+            min-height: 100vh;
+            background-image: 
+                linear-gradient(rgba(20, 20, 20, 0.85), rgba(10, 8, 5, 0.92)),
+                url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" opacity="0.15"><path fill="none" stroke="%23887766" stroke-width="0.5" d="M20,30 L30,25 L40,30 L50,22 L60,30 L70,25 L80,30 M15,50 L25,45 L35,50 L45,43 L55,50 L65,45 L75,50 M20,75 L30,70 L40,75 L50,68 L60,75 L70,70 L80,75"/><circle cx="30" cy="40" r="1.5" fill="%23aa9988"/><circle cx="50" cy="35" r="1.5" fill="%23aa9988"/><circle cx="70" cy="40" r="1.5" fill="%23aa9988"/></svg>');
+            background-repeat: repeat;
+            background-size: 60px;
+        }
+
+        @keyframes floatLantern {
+            0% { transform: translateY(0px) rotate(0deg); opacity: 0.6; }
+            50% { transform: translateY(-15px) rotate(2deg); opacity: 0.9; }
+            100% { transform: translateY(0px) rotate(0deg); opacity: 0.6; }
+        }
+        
+        @keyframes flicker {
+            0% { text-shadow: 0 0 2px #ff9f4a, 0 0 5px #ff6a2e; }
+            100% { text-shadow: 0 0 5px #ffb347, 0 0 10px #ff7e33; }
+        }
+
+        .app-wrapper {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 20px 24px 40px;
+            position: relative;
+        }
+
+        .hero-tomb {
+            text-align: center;
+            margin-bottom: 32px;
+            border-bottom: 2px solid #7a6a5a;
+            padding-bottom: 20px;
+            position: relative;
+        }
+        .hero-tomb h1 {
+            font-family: 'ZCOOL KuaiLe', cursive;
+            font-size: 3.2rem;
+            font-weight: 400;
+            letter-spacing: 6px;
+            background: linear-gradient(135deg, #d4c5a3, #b59e6b, #e6d7b0);
+            background-clip: text;
+            -webkit-background-clip: text;
+            color: transparent;
+            text-shadow: 0 0 20px rgba(0,0,0,0.5);
+        }
+        .sub {
+            color: #b8a77c;
+            margin-top: 8px;
+            font-style: italic;
+            display: flex;
+            justify-content: center;
+            gap: 24px;
+            flex-wrap: wrap;
+        }
+        .badge-tomb {
+            background: #2f2a24;
+            padding: 6px 16px;
+            border-radius: 40px;
+            font-size: 0.8rem;
+            border-left: 3px solid #6f9e6f;
+        }
+        .qingming-badge {
+            background: #2e3a2c;
+            color: #c6e0b4;
+            animation: flicker 2s infinite alternate;
+        }
+
+        .tomb-dashboard {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 28px;
+        }
+        .tomb-sidebar {
+            flex: 1.2;
+            min-width: 280px;
+            background: rgba(20, 18, 15, 0.7);
+            backdrop-filter: blur(4px);
+            border-radius: 32px;
+            border: 1px solid #5c4e3e;
+            padding: 22px 18px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.5), inset 0 1px 0 rgba(255,255,200,0.05);
+        }
+        .sidebar-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: baseline;
+            border-bottom: 1px dashed #7f6b54;
+            padding-bottom: 12px;
+            margin-bottom: 20px;
+        }
+        .sidebar-header h3 {
+            font-size: 1.3rem;
+            font-weight: 500;
+            letter-spacing: 2px;
+        }
+        .co-tag {
+            background: #2f4d2d;
+            padding: 4px 10px;
+            border-radius: 30px;
+            font-size: 0.7rem;
+        }
+        .grave-list {
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+            max-height: 550px;
+            overflow-y: auto;
+            padding-right: 5px;
+        }
+        .grave-card {
+            background: rgba(35, 30, 25, 0.7);
+            border-radius: 20px;
+            padding: 14px 16px;
+            border: 1px solid #6a5a48;
+            cursor: pointer;
+            transition: 0.2s;
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            backdrop-filter: blur(2px);
+        }
+        .grave-card.active {
+            border-left: 6px solid #8fbc6e;
+            background: #2f2a2290;
+            box-shadow: 0 0 12px rgba(100, 200, 100, 0.3);
+        }
+        .grave-icon {
+            width: 52px;
+            height: 52px;
+            background: #3f352b;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.8rem;
+            color: #b7aa83;
+            border: 1px solid #7e6b52;
+        }
+        .grave-info h4 {
+            font-weight: 600;
+            font-size: 1.1rem;
+        }
+        .grave-info p {
+            font-size: 0.7rem;
+            color: #b9a57b;
+        }
+        .create-grave-btn {
+            margin-top: 24px;
+            width: 100%;
+            background: #5e4c38;
+            border: 1px solid #aa946b;
+            color: #f7efd6;
+            padding: 12px;
+            border-radius: 40px;
+            cursor: pointer;
+            font-family: inherit;
+            font-weight: bold;
+            transition: 0.2s;
+        }
+        .create-grave-btn:hover {
+            background: #7b6248;
+            letter-spacing: 1px;
+        }
+
+        .tomb-main {
+            flex: 3;
+            background: rgba(22, 19, 15, 0.7);
+            backdrop-filter: blur(5px);
+            border-radius: 36px;
+            border: 1px solid #8f795c;
+            padding: 28px 30px;
+            box-shadow: 0 0 35px rgba(0, 20, 0, 0.5);
+        }
+
+        .tombstone-header {
+            border-bottom: 2px ridge #b3986e;
+            padding-bottom: 18px;
+            margin-bottom: 24px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+        .deceased-name {
+            font-size: 2.2rem;
+            font-weight: 600;
+            font-family: 'ZCOOL KuaiLe', cursive;
+            color: #ecd896;
+            text-shadow: 2px 2px 0 #2e2a1f;
+        }
+        .lifespan {
+            font-size: 0.9rem;
+            background: #2e281f;
+            padding: 6px 12px;
+            border-radius: 60px;
+        }
+        .epitaph-section {
+            background: #1e1b16a0;
+            padding: 22px;
+            border-radius: 28px;
+            margin-bottom: 28px;
+            border-left: 6px solid #7c9a6e;
+        }
+        .section-title {
+            font-weight: 500;
+            font-size: 1.2rem;
+            margin-bottom: 14px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            border-left: 3px solid #c0aa7a;
+            padding-left: 14px;
+        }
+        .bio-text {
+            line-height: 1.7;
+            color: #e2d7c4;
+        }
+        .photo-grid-tomb {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(130px, 1fr));
+            gap: 16px;
+            margin: 20px 0;
+        }
+        .photo-tomb-item {
+            background: #1c1812;
+            border-radius: 20px;
+            aspect-ratio: 1 / 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border: 1px solid #7c674a;
+            overflow: hidden;
+        }
+        .photo-tomb-item img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            filter: sepia(0.4) brightness(0.9);
+        }
+        .upload-trigger {
+            background: #4a3e2e;
+            border: 1px dashed #bc9f6e;
+            padding: 8px 20px;
+            border-radius: 40px;
+            display: inline-flex;
+            gap: 10px;
+            margin: 12px 0 20px;
+            cursor: pointer;
+        }
+        .message-card {
+            background: #27201880;
+            border-radius: 28px;
+            padding: 14px 20px;
+            margin-bottom: 14px;
+            border-right: 2px solid #6a794e;
+        }
+        .msg-author {
+            color: #e9d6aa;
+            font-weight: 600;
+        }
+        .msg-date {
+            font-size: 0.7rem;
+            color: #9b8a67;
+            margin-left: 12px;
+        }
+        .add-message-area {
+            display: flex;
+            gap: 12px;
+            margin-top: 20px;
+            flex-wrap: wrap;
+        }
+        .add-message-area input {
+            flex: 2;
+            background: #2d271f;
+            border: 1px solid #7d694b;
+            padding: 12px 18px;
+            border-radius: 60px;
+            color: #fff1de;
+            font-family: inherit;
+        }
+        .add-message-area button {
+            background: #5b6e47;
+            border: none;
+            padding: 0 24px;
+            border-radius: 60px;
+            color: #f9efda;
+            font-weight: bold;
+            cursor: pointer;
+        }
+        .btn-ghost {
+            background: #413627;
+            border: 1px solid #8d7657;
+            padding: 6px 18px;
+            border-radius: 30px;
+            cursor: pointer;
+            color: #e8dbbc;
+        }
+        footer {
+            text-align: center;
+            margin-top: 50px;
+            font-size: 0.7rem;
+            color: #776c58;
+            border-top: 1px solid #4c3e2e;
+            padding-top: 20px;
+        }
+        .toast-message {
+            position: fixed;
+            bottom: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: #000000cc;
+            backdrop-filter: blur(12px);
+            padding: 10px 24px;
+            border-radius: 40px;
+            color: #ffe3a3;
+            z-index: 2000;
+            font-size: 0.85rem;
+            border: 1px solid #b8a15e;
+        }
+        @media (max-width: 780px) {
+            .deceased-name { font-size: 1.6rem; }
+            .hero-tomb h1 { font-size: 2rem; }
+        }
+    </style>
+</head>
+<body>
+<div class="app-wrapper">
+    <div class="hero-tomb">
+        <h1><i class="fas fa-dragon"></i> 青磷公墓 · 往生簿 <i class="fas fa-feather-alt"></i></h1>
+        <div class="sub">
+            <span class="badge-tomb"><i class="fas fa-grave"></i> 荒山古冢 · 行清陵园</span>
+            <span class="badge-tomb qingming-badge"><i class="fas fa-leaf"></i> 清明时节 · 放河灯追思</span>
+            <span class="badge-tomb"><i class="fas fa-users"></i> 家族共祀 · 同修墓铭</span>
+        </div>
+    </div>
+
+    <div class="tomb-dashboard">
+        <div class="tomb-sidebar">
+            <div class="sidebar-header">
+                <h3><i class="fas fa-map"></i> 墓地图鉴</h3>
+                <span class="co-tag"><i class="fas fa-hand-holding-heart"></i> 青磷共守</span>
+            </div>
+            <div id="graveList" class="grave-list"></div>
+            <button id="createGraveBtn" class="create-grave-btn"><i class="fas fa-tombstone"></i> 筑新冢 · 立碑文</button>
+            <div style="margin-top: 16px; font-size: 0.7rem; text-align:center; color:#9b8b6e;">
+                <i class="fas fa-campground"></i> 荒郊孤坟 → 青磷墓地 | 众亲添土，福荫长存
+            </div>
+        </div>
+
+        <div class="tomb-main" id="mainTomb">
+            <div style="text-align: center; padding: 70px 20px;">
+                <i class="fas fa-ghost" style="font-size: 3rem; opacity: 0.6;"></i>
+                <p style="margin-top: 18px;">择一冢，燃心香，奠故人。<br>亲友皆可同修碑文、共传遗影。</p>
+            </div>
+        </div>
+    </div>
+    <footer>
+        <i class="fas fa-candle-glow willow-icon"></i> 孟婆持灯 · 荒冢化青磷  <i class="fas fa-moon"></i>  每添一炷香，故园灯火明
+    </footer>
+</div>
+
+<script>
+    let memorials = [];
+    let currentId = null;
+
+    function saveMemorials() {
+        localStorage.setItem('qinglin_graves', JSON.stringify(memorials));
+    }
+
+    function loadMemorials() {
+        const raw = localStorage.getItem('qinglin_graves');
+        if (raw) {
+            memorials = JSON.parse(raw);
+            memorials = memorials.map(m => {
+                if (!m.photos) m.photos = [];
+                if (!m.messages) m.messages = [];
+                return m;
+            });
+        } else {
+            memorials = [
+                {
+                    id: 'grave_1',
+                    name: '沈眠鹤 · 听琴居士',
+                    birthYear: '壬午年',
+                    deathYear: '癸卯冬',
+                    bio: '性爱丘山，善抚七弦，常于荒山古冢旁弹《忆故人》。晚年隐于桐花深处，留有琴谱一册，子弟共缅。',
+                    photos: [
+                        { id: 'p1', url: 'https://picsum.photos/id/104/200/200?grayscale', dataUrl: '' },
+                        { id: 'p2', url: 'https://picsum.photos/id/30/200/200?grayscale', dataUrl: '' }
+                    ],
+                    messages: [
+                        { id: 'msg1', author: '弟子 林徽竹', content: '师父，今年清明河灯已放，琴音犹在松风里。', timestamp: '2025-03-20 19:32' },
+                        { id: 'msg2', author: '忘年交 柳生', content: '荒山古冢前的那株白梅开了，如同您当年所言。', timestamp: '2025-02-28 10:14' }
+                    ]
+                },
+                {
+                    id: 'grave_2',
+                    name: '孟婆氏 · 黄昏提灯',
+                    birthYear: '旧历庚子',
+                    deathYear: '幽冥纪年',
+                    bio: '传说孟婆持黄昏灯笼，引渡亡魂。安葬本城居民时，有概率将荒郊孤坟修为青磷墓地。现亲友共祀，愿灯火不灭。',
+                    photos: [
+                        { id: 'p3', url: 'https://picsum.photos/id/155/200/200?grayscale', dataUrl: '' },
+                        { id: 'p4', url: 'https://picsum.photos/id/169/200/200?grayscale', dataUrl: '' }
+                    ],
+                    messages: [
+                        { id: 'msg3', author: '守墓人 阿萝', content: '青磷闪闪，灯笼常明，感念引渡之恩。', timestamp: '2025-03-01 23:45' }
+                    ]
+                }
+            ];
+            saveMemorials();
+        }
+    }
+
+    function renderSidebarList() {
+        const container = document.getElementById('graveList');
+        if (!container) return;
+        container.innerHTML = '';
+        memorials.forEach(g => {
+            const card = document.createElement('div');
+            card.className = 'grave-card';
+            if (currentId === g.id) card.classList.add('active');
+            card.innerHTML = `
+                <div class="grave-icon"><i class="fas fa-skull"></i></div>
+                <div class="grave-info">
+                    <h4>${escapeHtml(g.name)}</h4>
+                    <p>${g.birthYear || '?'} — ${g.deathYear || '?'}  🪦 ${g.photos.length}帧遗影</p>
+                </div>
+            `;
+            card.addEventListener('click', () => selectGrave(g.id));
+            container.appendChild(card);
+        });
+    }
+
+    function selectGrave(id) {
+        currentId = id;
+        renderSidebarList();
+        renderMainTomb();
+    }
+
+    function renderMainTomb() {
+        const mainDiv = document.getElementById('mainTomb');
+        if (!currentId) {
+            mainDiv.innerHTML = `<div style="text-align: center; padding: 70px 20px;"><i class="fas fa-ghost" style="font-size: 3rem;"></i><p>荒山寂寂，请选一冢凭吊</p></div>`;
+            return;
+        }
+        const grave = memorials.find(g => g.id === currentId);
+        if (!grave) return;
+
+        let photosHtml = '';
+        if (grave.photos && grave.photos.length) {
+            grave.photos.forEach(ph => {
+                const imgSrc = ph.url || ph.dataUrl;
+                photosHtml += `<div class="photo-tomb-item">${imgSrc ? `<img src="${imgSrc}" alt="旧影">` : '<i class="fas fa-image fa-2x" style="opacity:0.4;"></i>'}</div>`;
+            });
+        } else {
+            photosHtml = '<div style="padding: 20px; text-align:center;">暂无遗影，请亲友传烛添像</div>';
+        }
+
+        let messagesHtml = '';
+        if (grave.messages && grave.messages.length) {
+            [...grave.messages].reverse().forEach(msg => {
+                messagesHtml += `
+                    <div class="message-card">
+                        <div><span class="msg-author"><i class="fas fa-pray"></i> ${escapeHtml(msg.author)}</span><span class="msg-date"> · ${escapeHtml(msg.timestamp)}</span></div>
+                        <div style="margin-top: 6px;">“${escapeHtml(msg.content)}”</div>
+                    </div>
+                `;
+            });
+        } else {
+            messagesHtml = '<div class="message-card" style="text-align:center;">荒冢无言，待君留言追思。</div>';
+        }
+
+        const html = `
+            <div class="tombstone-header">
+                <div>
+                    <div class="deceased-name"><i class="fas fa-crown lantern-deco"></i> ${escapeHtml(grave.name)}</div>
+                    <div class="lifespan"><i class="fas fa-hourglass-half"></i> ${grave.birthYear || '生年不详'} — ${grave.deathYear || '卒年不详'}</div>
+                </div>
+                <div class="co-tag" style="background:#4b5e3b;"><i class="fas fa-handshake"></i> 亲友共修 · 青磷守墓</div>
+            </div>
+
+            <div class="epitaph-section">
+                <div class="section-title"><i class="fas fa-scroll"></i> 墓志铭 · 生平</div>
+                <div class="bio-text">${escapeHtml(grave.bio || '暂无碑文，亲友可共同撰写怀念。')}</div>
+                <button id="editBioBtn" class="btn-ghost" style="margin-top: 12px;"><i class="fas fa-feather"></i> 添补碑文（共祀）</button>
+            </div>
+
+            <div class="section-title"><i class="fas fa-images"></i> 影尘旧事 · 墓园相册</div>
+            <div class="photo-grid-tomb" id="photoGridTomb">
+                ${photosHtml}
+            </div>
+            <div id="uploadArea" style="margin: 8px 0 20px;">
+                <div class="upload-trigger" id="openUploadBtn"><i class="fas fa-cloud-upload-alt"></i> 传烛添影（亲友共传）</div>
+                <input type="file" id="gravePhotoFile" accept="image/*" style="display:none" />
+            </div>
+
+            <div class="section-title"><i class="fas fa-comment-dots"></i> 留言悼墙 · 祭文</div>
+            <div class="message-wall-tomb" id="messageWallTomb">
+                ${messagesHtml}
+            </div>
+            <div class="add-message-area">
+                <input type="text" id="msgAuthorTomb" placeholder="祭者名号" value="守墓人">
+                <input type="text" id="msgContentTomb" placeholder="写一段追思...">
+                <button id="postMsgTombBtn"><i class="fas fa-feather-alt"></i> 焚香留言</button>
+            </div>
+            <div style="margin-top: 24px; font-size:0.7rem; text-align:center; color:#aa9a77;">
+                🌿 荒郊孤坟 → 青磷墓地，众人添土，灯火不灭。
+            </div>
+        `;
+        mainDiv.innerHTML = html;
+
+        document.getElementById('editBioBtn')?.addEventListener('click', () => editBio(grave.id));
+        const uploadBtn = document.getElementById('openUploadBtn');
+        const fileInput = document.getElementById('gravePhotoFile');
+        if (uploadBtn && fileInput) {
+            uploadBtn.onclick = () => fileInput.click();
+            fileInput.onchange = (e) => handlePhotoUpload(grave.id, e);
+        }
+        document.getElementById('postMsgTombBtn')?.addEventListener('click', () => addMessage(grave.id));
+    }
+
+    function editBio(id) {
+        const grave = memorials.find(g => g.id === id);
+        if (!grave) return;
+        const newBio = prompt('撰写/补充碑文生平（亲友共修）:', grave.bio || '');
+        if (newBio !== null) {
+            grave.bio = newBio;
+            saveMemorials();
+            showToast('📜 碑文已添，青磷微动，感念共修。');
+            renderMainTomb();
+        }
+    }
+
+    function handlePhotoUpload(id, event) {
+        const file = event.target.files[0];
+        if (!file || !file.type.startsWith('image/')) return;
+        const reader = new FileReader();
+        reader.onload = (e) => {
+            const dataUrl = e.target.result;
+            const grave = memorials.find(g => g.id === id);
+            if (grave) {
+                grave.photos.push({ id: 'ph_' + Date.now(), url: dataUrl, dataUrl: dataUrl });
+                saveMemorials();
+                showToast('🕯️ 遗影入冢，灯火长明，亲友共忆。');
+                renderMainTomb();
+                renderSidebarList();
+            }
+            event.target.value = '';
+        };
+        reader.readAsDataURL(file);
+    }
+
+    function addMessage(id) {
+        const authorInput = document.getElementById('msgAuthorTomb');
+        const contentInput = document.getElementById('msgContentTomb');
+        const author = authorInput ? authorInput.value.trim() : '守墓人';
+        const content = contentInput ? contentInput.value.trim() : '';
+        if (!content) { showToast('请写下祭文或思念。'); return; }
+        const grave = memorials.find(g => g.id === id);
+        if (grave) {
+            grave.messages.push({
+                id: 'msg_' + Date.now(),
+                author: author || '无名祭者',
+                content: content,
+                timestamp: dayjs().format('YYYY-MM-DD HH:mm')
+            });
+            saveMemorials();
+            showToast('🌙 留言已刻入墓石，青磷闪烁。');
+            if (contentInput) contentInput.value = '';
+            renderMainTomb();
+        }
+    }
+
+    function createNewSpace() {
+        const name = prompt('立碑人名讳 (如：王阳明 · 文成公)','');
+        if (!name) return;
+        const birth = prompt('生年/籍时 (可选)','');
+        const death = prompt('卒年/忌辰 (可选)','');
+        const bioInit = prompt('刻下初始碑文 (亲友将共同续写)','此处静待亲友添香...');
+        const newId = 'grave_' + Date.now();
+        const newGrave = {
+            id: newId,
+            name: name,
+            birthYear: birth || '待考',
+            deathYear: death || '待考',
+            bio: bioInit || '荒冢初立，待众亲共铭生平。',
+            photos: [],
+            messages: [],
+        };
+        memorials.push(newGrave);
+        saveMemorials();
+        showToast(`✨ 新冢「${name}」已筑，可邀亲友一同供奉。`);
+        selectGrave(newId);
+        renderSidebarList();
+    }
+
+    function showToast(msg, time=2500) {
+        let old = document.querySelector('.toast-message');
+        if(old) old.remove();
+        let div = document.createElement('div');
+        div.className = 'toast-message';
+        div.innerText = msg;
+        document.body.appendChild(div);
+        setTimeout(() => div.remove(), time);
+    }
+
+    function escapeHtml(str) { if(!str) return ''; return str.replace(/[&<>]/g, function(m){ if(m==='&') return '&amp;'; if(m==='<') return '&lt;'; if(m==='>') return '&gt;'; return m;}); }
+
+    loadMemorials();
+    if(memorials.length) currentId = memorials[0].id;
+    renderSidebarList();
+    renderMainTomb();
+    document.getElementById('createGraveBtn')?.addEventListener('click', createNewSpace);
+</script>
+</body>
+</html>
